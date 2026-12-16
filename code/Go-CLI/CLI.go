@@ -49,6 +49,7 @@ func run() error {
 	if err := json.NewDecoder(f).Decode(&findings); err != nil {
 		return fmt.Errorf("解析%s文件:%w", *file, err)
 	}
+
 	// 过滤严重级别
 	severities := []string{"low", "medium", "high"}
 	rank := slices.Index(severities, *minSeverityFlag)
@@ -66,8 +67,23 @@ func run() error {
 	}
 	findings = temp
 
-	// 统计findings的个数
-	fmt.Printf("共%d条\n\n", len(findings))
+	// 统计并打印findings的个数
+	length := len(findings)
+	if length == 0 {
+		fmt.Println("共0条")
+		fmt.Println("唯一CVE:0个")
+		return nil
+	}
+	fmt.Printf("共%d条\n", length)
+
+	// 统计并打印唯一CVE个数
+	CVEMap := make(map[string]struct{}, len(findings))
+	for _, item := range findings {
+		if item.CVE != "" {
+			CVEMap[item.CVE] = struct{}{}
+		}
+	}
+	fmt.Printf("唯一CVE:%d个\n\n", len(CVEMap))
 
 	// 按严重级别统计
 	severityCount := make(map[string]int, 3)
@@ -78,7 +94,8 @@ func run() error {
 	fmt.Println("按严重级别:")
 	// 按照严重级别排序
 	for i := len(severities) - 1; i >= rank; i-- {
-		fmt.Printf("%s\t\t%d\n", severities[i], severityCount[severities[i]])
+		fmt.Printf("%s\t\t%d (%.1f%%)\n",
+			severities[i], severityCount[severities[i]], float64(severityCount[severities[i]])/float64(len(findings))*100)
 	}
 	fmt.Println()
 
@@ -99,11 +116,11 @@ func run() error {
 
 	// 排序
 	compare := func(i, j kv) int {
-		// 先按照次数排序
-		if c := cmp.Compare(i.count, j.count); c != 0 {
+		// 先按照次数排序(降序)
+		if c := cmp.Compare(j.count, i.count); c != 0 {
 			return c
 		}
-		// 再按照主机排序
+		// 再按照主机排序(升序)
 		return cmp.Compare(i.host, j.host)
 	}
 	slices.SortFunc(kvs, compare)

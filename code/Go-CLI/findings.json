@@ -1,7 +1,32 @@
 [
-  {"host":"10.0.0.1","port":22,"severity":"high","cve":"CVE-2024-0001"},
-  {"host":"10.0.0.1","port":80,"severity":"medium","cve":"CVE-2024-0002"},
-  {"host":"10.0.0.1","port":443,"severity":"low","cve":"CVE-2024-0003"},
-  {"host":"10.0.0.2","port":22,"severity":"high","cve":"CVE-2024-0004"},
-  {"host":"10.0.0.3","port":8080,"severity":"medium","cve":"CVE-2024-0005"}
+  {
+    "host": "10.0.0.1",
+    "port": 22,
+    "severity": "high",
+    "cve": ""
+  },
+  {
+    "host": "10.0.0.1",
+    "port": 80,
+    "severity": "medium",
+    "cve": ""
+  },
+  {
+    "host": "10.0.0.1",
+    "port": 443,
+    "severity": "low",
+    "cve": "CVE-2024-0003"
+  },
+  {
+    "host": "10.0.0.2",
+    "port": 22,
+    "severity": "high",
+    "cve": "CVE-2024-0004"
+  },
+  {
+    "host": "10.0.0.3",
+    "port": 8080,
+    "severity": "medium",
+    "cve": "CVE-2024-0005"
+  }
 ]
