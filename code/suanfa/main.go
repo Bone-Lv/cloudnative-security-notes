@@ -1,0 +1,31 @@
+package main
+
+import (
+	"fmt"
+)
+
+func main() {
+	timu := "加一"
+	switch timu {
+	case "两数之和":
+		fmt.Println("两数之和")
+		fmt.Println(sumOfTwoNum([]int{3, 2, 4}, 6))
+	case "有效的括号":
+		fmt.Println("有效的括号")
+		fmt.Println(isValid("()"))
+	case "合并有序数组":
+		fmt.Println("合并有序数组")
+		merge([]int{1}, 1, []int{1}, 2)
+	case "去除元素":
+		fmt.Println("去除元素")
+		fmt.Println(removeElement([]int{1}, 1))
+	case "最长公共前缀":
+		fmt.Println("最长公共前缀")
+		fmt.Println(longestCommonPrefix([]string{""}))
+	case "加一":
+		fmt.Println("加一")
+		fmt.Println(plusOne([]int{9}))
+	default:
+		fmt.Println("num is not 10")
+	}
+}

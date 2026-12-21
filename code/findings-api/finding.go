@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 )
 
 type Finding struct {
@@ -30,4 +31,23 @@ func LoadFindings(path string) ([]Finding, error) {
 
 	return findings, nil
 
+}
+
+func filterFindings(fingdings []Finding, minRank int, host string, port int) []Finding {
+	severityOrder := []string{"low", "medium", "high"}
+	out := make([]Finding, 0)
+	for _, f := range fingdings {
+		idx := slices.Index(severityOrder, f.Severity)
+		if idx < minRank {
+			continue
+		}
+		if host != "" && host != f.Host {
+			continue
+		}
+		if port != 0 && port != f.Port {
+			continue
+		}
+		out = append(out, f)
+	}
+	return out
 }

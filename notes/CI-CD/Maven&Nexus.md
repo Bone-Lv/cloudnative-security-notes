@@ -4,11 +4,11 @@
 
 ### 介绍
 
-![image-20261206205451189](C:\Users\Bone\Desktop\github\cloudnative-security-notes\notes\CI-CD\assets\image-20261206205451189.png)
+![image-20261206205451189](./assets/image-20261206205451189.png)
 
 # 仓库类型的介绍
 
-![image-20261206210655966](C:\Users\Bone\Desktop\github\cloudnative-security-notes\notes\CI-CD\assets\image-20261206210655966.png)
+![image-20261206210655966](./assets/image-20261206210655966.png)
 
 **一句话总结**：Nexus 的三种仓库类型是 **Proxy（代理仓库）**、**Hosted（宿主/托管仓库）**、**Group（仓库组）**，分别负责「缓存外部依赖」「存自己的私有制品」「聚合成一个统一入口」。
 

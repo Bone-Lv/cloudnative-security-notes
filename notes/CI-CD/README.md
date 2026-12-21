@@ -6,5 +6,5 @@
 
 # 项目概述
 
-![image-20261204155132571](C:\Users\Bone\Desktop\cloud-study\cloudnative-security-notes\notes\CI-CD\assets\image-20261204155132571.png)
+![image-20261204155132571](./assets/image-20261204155132571.png)
 
