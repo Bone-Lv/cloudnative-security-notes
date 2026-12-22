@@ -3,10 +3,12 @@ package main
 import (
 	"cmp"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // 要用到的结构体
@@ -23,11 +25,46 @@ type statsResponse struct {
 }
 
 func findings(w http.ResponseWriter, r *http.Request) {
-	// 判断请求方法对不对
-	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	switch r.Method {
+	case http.MethodGet:
+		getFindings(w, r)
+	case http.MethodPost:
+		postFindings(w, r)
+	default:
+		http.Error(w, "method not allowed:", http.StatusMethodNotAllowed)
+	}
+}
+
+func postFindings(w http.ResponseWriter, r *http.Request) {
+
+	// 解析出请求体
+	var finding Finding
+	if err := json.NewDecoder(r.Body).Decode(&finding); err != nil {
+		http.Error(w, "invalid request body: "+err.Error(), http.StatusBadRequest)
 		return
 	}
+	finding.Host = strings.TrimSpace(finding.Host)
+
+	// 校验参数
+	if err := validateFinding(finding); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	// 写入内存
+	mu.Lock()
+	allFindings = append(allFindings, finding)
+	mu.Unlock()
+
+	// 写response
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	if err := json.NewEncoder(w).Encode(finding); err != nil {
+		log.Printf("encode created finding: %v", err)
+	}
+}
+
+func getFindings(w http.ResponseWriter, r *http.Request) {
 
 	// 校验请求参数
 	q := r.URL.Query()
@@ -56,16 +93,10 @@ func findings(w http.ResponseWriter, r *http.Request) {
 		port = n
 	}
 
-	// 先读数据、先检查错误:这时还没发响应头,失败可以返回 500
-	findings, err := LoadFindings("findings.json")
-	if err != nil {
-		log.Printf("load findings.json: %v", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
-		return
-	}
-
 	// 根据请求参数过滤数据
-	list := filterFindings(findings, minRank, host, port)
+	mu.Lock()
+	list := filterFindings(allFindings, minRank, host, port)
+	mu.Unlock()
 
 	// 读出数据之后再设响应头、写 JSON
 	w.Header().Set("Content-Type", "application/json")
@@ -94,13 +125,11 @@ func stats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 读取json文件获取变量
-	findings, err := LoadFindings("findings.json")
-	if err != nil {
-		log.Printf("load findings.json: %v", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
-		return
-	}
+	// 读取变量
+	mu.Lock()
+	findings := make([]Finding, len(allFindings))
+	copy(findings, allFindings)
+	mu.Unlock()
 
 	// 先定义统计数量变量
 	unique := make(map[string]struct{})                            // 统计唯一cve数
@@ -149,7 +178,24 @@ func stats(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(out); err != nil {
 		log.Printf("writng response: %v", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
 	}
 
+}
+
+func validateFinding(f Finding) error {
+
+	// 检查host
+	if strings.TrimSpace(f.Host) == "" {
+		return errors.New("invalid host(not empty)")
+	}
+	if f.Port < 1 || f.Port > 65535 {
+		return errors.New("invalid port(1 - 65535)")
+	}
+	switch f.Severity {
+	case "low", "medium", "high":
+	default:
+		return errors.New("invalid severity(low/medium/high)")
+	}
+	return nil
 }
