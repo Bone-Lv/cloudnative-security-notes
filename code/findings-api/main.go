@@ -11,6 +11,10 @@ var (
 	allFindings []Finding
 )
 
+const (
+	maxBodyBytes = 1 << 20
+)
+
 func main() {
 	// 读取一次json文件
 	data, err := LoadFindings("findings.json")
@@ -26,6 +30,7 @@ func main() {
 	mux.HandleFunc("/health", health)
 	mux.HandleFunc("/findings", findings)
 	mux.HandleFunc("/stats", stats)
+	mux.HandleFunc("/", notFound)
 
 	log.Println("listening on :8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))

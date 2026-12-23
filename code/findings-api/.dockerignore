@@ -1,0 +1,4 @@
+*.exe
+*.test
+loadcheck/
+README.md

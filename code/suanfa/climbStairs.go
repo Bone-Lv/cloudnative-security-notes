@@ -1,18 +1,19 @@
 package main
 func climbStairs(n int) int {
-    nums := make([]int, n)
-	for idx,_ := range nums {
-		nums[idx] = 1
+	if n <= 2 {
+		return n
 	}
-	// 定义指针还有爬法
-	sum := 1
-	start := 0
 
-	for end := len(nums)-1; end > start; end-- {
-		sum += end - start
-		start++
-	}
-	return sum
+	p1 := 2
+	p2 := 1
+
+	for i := 3; i <= n; i++ {
+		current := p1 + p2
+		p2 = p1 
+		p1 = current 
+	}  
+
+	return p1
 }
 
 /*
