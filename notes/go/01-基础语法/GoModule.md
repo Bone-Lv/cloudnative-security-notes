@@ -1,45 +1,45 @@
 # GoPath的弊端
 
-![image-20261217130723032](assets/image-20261217130723032.png)
+![image-20261217130723032](../assets/image-20261217130723032.png)
 
-![image-20261217131451867](assets/image-20261217131451867.png)
+![image-20261217131451867](../assets/image-20261217131451867.png)
 
 # GoModule
 
-![image-20261217131556136](assets/image-20261217131556136.png)
+![image-20261217131556136](../assets/image-20261217131556136.png)
 
 ## 环境变量
 
-![image-20261217131605060](assets/image-20261217131605060.png)
+![image-20261217131605060](../assets/image-20261217131605060.png)
 
-![image-20261217131950824](assets/image-20261217131950824.png)
+![image-20261217131950824](../assets/image-20261217131950824.png)
 
-![image-20261217132059594](assets/image-20261217132059594.png)
+![image-20261217132059594](../assets/image-20261217132059594.png)
 
 > `direct`:如果代理地址拉取不到的话,就去官方源拉取
 
-![image-20261217132832186](assets/image-20261217132832186.png)
+![image-20261217132832186](../assets/image-20261217132832186.png)
 
 > 设置了GOPROXY的话就不用再进行设置了,会用GOPROXY进行校验
 
-![image-20261217132817497](assets/image-20261217132817497.png)
+![image-20261217132817497](../assets/image-20261217132817497.png)
 
-![image-20261217133312954](assets/image-20261217133312954.png)
+![image-20261217133312954](../assets/image-20261217133312954.png)
 
 > 这里用了GOPRIVATE指定的网址,如果访问它的话就不会走GOPROXY和GOSUMDB
 
-![image-20261217133626390](assets/image-20261217133626390.png)
+![image-20261217133626390](../assets/image-20261217133626390.png)
 
 ## 以前的初始化方式
 
-![image-20261217140044675](assets/image-20261217140044675.png)
+![image-20261217140044675](../assets/image-20261217140044675.png)
 
-![image-20261217135938690](assets/image-20261217135938690.png)
+![image-20261217135938690](../assets/image-20261217135938690.png)
 
 > 1. 现在的版本都是用`go mod tidy`会自动根据import帮你导包
 > 2. 了解一下这个`go.sum`
 
-![image-20261217140531104](assets/image-20261217140531104.png)
+![image-20261217140531104](../assets/image-20261217140531104.png)
 
 > 用`go mod edit -replace`可以修改包的版本
 
