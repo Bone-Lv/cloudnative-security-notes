@@ -11,7 +11,7 @@
 
 > !!!Go 版本要求 : 1.27.5
 
-```bash
+```powershell
 cd code/findings-api
 go run .
 # 显示listening on 8080
@@ -22,7 +22,7 @@ go run .
 
 ## GET /health
 
-```bash
+```powershell
 curl.exe -i -X GET http://localhost:8080/health
 ```
 
@@ -34,7 +34,7 @@ curl.exe -i -X GET http://localhost:8080/health
 > - host: 可为空,默认不筛选
 > - port: 1 - 65535 
 
-```bash
+```powershell
 curl.exe -i -X GET http://localhost:8080/findings?min=medium
 ```
 
@@ -57,7 +57,7 @@ curl.exe -i -X GET http://localhost:8080/findings?min=medium
 
 ### 状态码: 201
 
-```bash
+```powershell
 curl.exe -i -X POST http://localhost:8080/findings `  
 -H "Content-Type: application/json" `  
 -d '{\"port\":8080,\"host\":\"10.0.0.1\",\"severity\":\"low\"}'
@@ -76,7 +76,7 @@ curl.exe -i -X POST http://localhost:8080/findings `
 | by_severity | 根据severity降序排列并统计数量            |
 | by_host     | 根据findings数量进行降序排序,host升序排列 |
 
-```bash
+```powershell
  curl.exe -i http://localhost:8080/stats
 ```
 
@@ -98,7 +98,7 @@ curl.exe -i -X POST http://localhost:8080/findings `
 > 1. 目前只将新加入的数据读取到内存中,没实现数据持久化,一旦关机数据重置
 > 2. 启动读一次到内存
 > 3. 无认证,tls,单进程
-> 4. 进攻学习/演示用途
+> 4. 仅供学习/演示用途
 
 # 项目结构
 

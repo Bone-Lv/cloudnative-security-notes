@@ -11,7 +11,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/finding
 FROM alpine:3.22
 
 WORKDIR /app
-RUN addusr -D -H -u 10001 appuser
+RUN adduser -D -H -u 10001 appuser
 
 COPY --from=builder /out/findings-api /app/findings-api
 COPY findings.json /app/findings.json

@@ -5,7 +5,7 @@ import (
 )
 
 func main() {
-	timu := "加一"
+	timu := "最大收益"
 	switch timu {
 	case "两数之和":
 		fmt.Println("两数之和")
@@ -25,6 +25,12 @@ func main() {
 	case "加一":
 		fmt.Println("加一")
 		fmt.Println(plusOne([]int{9}))
+	case "爬楼梯":
+		fmt.Println("爬楼梯")
+		fmt.Println(climbStairs(5))
+	case "最大收益":
+		fmt.Println("最大收益")
+	fmt.Println(maxProfit([]int{7,6,4,3,1}))
 	default:
 		fmt.Println("num is not 10")
 	}
