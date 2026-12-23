@@ -122,3 +122,71 @@ curl.exe -i -X POST http://localhost:8080/findings `
 
 # Docker
 
+## 前提
+
+> - 安装docker本次基于linux中的docker验证
+> - 运行前先确认`8080`是否被`占用`
+
+## 操作过程
+
+```bash
+# 进入工作目录(从仓库根目录执行该命令)
+cd code/findings-api
+
+# 依据dockerfile构建镜像
+docker build -t findings-api:dev .
+docker run --rm -p 8080:8080 --name findings-api-test findings-api:dev
+```
+
+> 如果`容器名字重复`,将同名的容器删掉,再重新起一个
+>
+> ```bash
+> docker rm -f findings-api-test && docker run --rm -p 8080:8080 --name findings-api-test findings-api:dev
+> ```
+
+## 注意事项
+
+> - 8080端口如果被占用了就尝试用别的端口-p 18080:8080
+> - 容器里的findings.json是5条样例;`POST`只写内存,重启容器回到5条,没有持久化
+
+## 运行环境
+
+>Docker version 29.10.1, build c48360f
+>
+>Linux docker 5.14.0-687.10.1.el9_8.0.1.x86_64 #1 SMP PREEMPT_DYNAMIC Sun May 24 12:01:19 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+## 测试
+
+> 这里的port应为`实际监听`的端口号
+
+```bash
+PORT=8080
+curl -i http://localhost:$PORT/health
+curl -i http://localhost:$PORT/findings
+curl -i http://localhost:$PORT/stats
+
+# post
+cat > /tmp/body-valid.json <<'EOF'
+{"host":"10.0.0.4","port":8443,"severity":"high","cve":"CVE-2024-0006"}
+EOF
+curl -i -X POST "http://localhost:$PORT/findings" \
+  -H "Content-Type: application/json" \
+  --data-binary @/tmp/body-valid.json
+  
+# 错误路线:
+curl -i "http://localhost:$PORT/findings?min=urgent"      # 400 JSON {"error":...}
+curl -i "http://localhost:$PORT/nope"                    # 404 JSON
+curl -i -X PUT "http://localhost:$PORT/findings"          # 405 JSON + Allow: GET,POST
+curl -i -X POST "http://localhost:$PORT/findings" -H "Content-Type: application/json" --data-binary '{"host":"x"}'   # 400 JSON
+
+# 安全/进程/状态:
+docker inspect --format '{{.Config.User}}' findings-api-test   # appuser(非 root)
+docker exec findings-api-test id                                # uid=10001
+docker port findings-api-test                                   # 8080/tcp -> 0.0.0.0:18080
+docker logs findings-api-test                                   # 看服务端日志
+docker restart findings-api-test                                # 重启
+sleep 1; curl -s "http://localhost:$PORT/findings"              # 回到 5 条:只写内存,重启丢失,预期
+docker stop findings-api-test                                   # 停;因 --rm 容器自动删
+
+```
+
