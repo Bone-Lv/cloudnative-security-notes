@@ -30,7 +30,13 @@ func main() {
 		fmt.Println(climbStairs(5))
 	case "最大收益":
 		fmt.Println("最大收益")
-	fmt.Println(maxProfit([]int{7,6,4,3,1}))
+		fmt.Println(maxProfit([]int{7,6,4,3,1}))
+	case "移动零":
+		fmt.Println("移动零")
+		nums := []int{1,2,3}
+		fmt.Println(nums)
+		moveZeroes(nums)
+		fmt.Println(nums)
 	default:
 		fmt.Println("num is not 10")
 	}
