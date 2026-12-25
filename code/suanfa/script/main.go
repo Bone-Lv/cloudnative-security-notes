@@ -1,12 +1,10 @@
 package script
 
-func removeElement(nums []int, val int) int {
-	slow := 0
+func singleNumber(nums []int) int {
+
+	num := 0
 	for _, item := range nums {
-		if item != val {
-			nums[slow] = item
-			slow++
-		}
+		num = num ^ item
 	}
-	return slow
+	return num
 }
