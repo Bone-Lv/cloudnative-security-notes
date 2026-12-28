@@ -1,4 +1,5 @@
 package main
+
 func climbStairs(n int) int {
 	if n <= 2 {
 		return n
@@ -9,9 +10,9 @@ func climbStairs(n int) int {
 
 	for i := 3; i <= n; i++ {
 		current := p1 + p2
-		p2 = p1 
-		p1 = current 
-	}  
+		p2 = p1
+		p1 = current
+	}
 
 	return p1
 }

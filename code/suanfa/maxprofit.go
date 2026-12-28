@@ -6,10 +6,10 @@ func maxProfit(prices []int) int {
 	min := math.MaxInt
 	profit := 0
 
-	for _,price := range prices {
+	for _, price := range prices {
 		if price < min {
 			min = price
-		}else if price - min > profit {
+		} else if price-min > profit {
 			profit = price - min
 		}
 	}
