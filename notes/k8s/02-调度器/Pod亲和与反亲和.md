@@ -24,9 +24,11 @@
 
 1. pod 的 label; nodeAffinity匹配的是节点的label; 默认在同一namespace找
 2. 它填的是**节点上的一个 label 的 key**(不是值); 指的是每个节点是一个域,亲和和反亲和都是看同一节点的pod; zone就是指一个可用区算一个域,亲和和反亲和都是看同一可用区的pod
-3. podAffinity,require要求同一个域里面至少满足以下条件可部署,preferrd要求有匹配的就加分; podAntiAffinity,require要求同一个域里面有满足以下条件的pod不可部署,preferred要求有满足的就减分
+3. podAffinity,require要求同一个域里面至少满足以下条件可部署,preferrd要求有匹配的就加分; podAntiAffinity,require要求同一个域里面有满足以下条件的pod不可部署,preferred要求有满足的就减分; required 的多个 term 之间是 AND（取交集），preferred 的多个 term 是加权求和
 4. podAffinityTerm; 也是 1-100
-5. 因为他只匹配正在运行的pod,不匹配还没部署且运行的; pending
+5. 调度器只看它快照里已经绑定到节点的 Pod; pending; **已经调度的 Pod 不会因为匹配 Pod 后来被删而被驱逐**。亲和性只在**调度那一刻**评估，字段名里的 `IgnoredDuringExecution` 就是这个意思——运行期不再检查、不触发驱逐。只有 Pod 自己重建重新走调度时才会再评估一次
+
+
 
 
 
