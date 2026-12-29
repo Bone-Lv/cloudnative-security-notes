@@ -8,6 +8,6 @@ func containsDuplicate(nums []int) bool {
 			continue
 		}
 		return true
-	} 
+	}
 	return false
 }

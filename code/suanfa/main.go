@@ -40,6 +40,12 @@ func main() {
 	case "去除有序数组中的重复项":
 		fmt.Println("去除有序数组中的重复项")
 		fmt.Println(removeDuplicates([]int{1, 1}))
+	case "包含重复项":
+		fmt.Println("包含重复项")
+		fmt.Println(containsDuplicate([]int{1, 1}))
+	case "多数元素":
+		fmt.Println("多数元素")
+		fmt.Println(majorityElement([]int{1, 1}))
 	default:
 		fmt.Println("num is not 10")
 	}
