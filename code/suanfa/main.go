@@ -46,6 +46,9 @@ func main() {
 	case "多数元素":
 		fmt.Println("多数元素")
 		fmt.Println(majorityElement([]int{1, 1}))
+	case "罗马数字转整数":
+		fmt.Println("罗马数字转整数")
+		fmt.Println(romanToInt("II"))
 	default:
 		fmt.Println("num is not 10")
 	}

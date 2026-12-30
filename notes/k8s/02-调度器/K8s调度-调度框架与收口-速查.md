@@ -196,8 +196,8 @@
 - [x] `notes/k8s/02-调度器/调度框架与扩展点.md`:5 问答完(用自己的话,不贴源码)。
 - [x] `notes/k8s/02-调度器/调度器进阶对照表.md`:一页对照表 + 调度流程图 + Pending 排查三步;至少覆盖 §3.2 的全部机制。
 - [x] `notes/k8s/02-调度器/调度器进阶自测.md`:12 题答案 + 自评得分(目标 ≥10/12)+ 错题回查记录。
-- [ ] `code/suanfa/isAnagram.go`:4 组用例过,`gofmt -w .`、`go vet ./...` 无输出。
-- [ ] `git add notes code` → commit → push;`git status --short` 干净。
+- [x] `code/suanfa/isAnagram.go`:4 组用例过,`gofmt -w .`、`go vet ./...` 无输出。
+- [x] `git add notes code` → commit → push;`git status --short` 干净。
 - [x] `kubectl get ns sched-lab` NotFound;`kubectl get priorityclass` 没有 `lab-*`(今天没建集群对象,只是确认)。
 
 ---
