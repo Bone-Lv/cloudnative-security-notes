@@ -1,20 +1,33 @@
 package main
 
-func isAnagram(s string, t string) bool {
-	if len(s) != len(t) {
-		return false
-	}
-    var yuanzu [26]int 
+func romanToInt(s string) int {
+	total := 0
+	pre := 0
 
-	for i := 0; i < len(s); i++ {
-		yuanzu[s[i]-'a']++
-	}
-
-	for i := 0; i < len(t); i++ {
-		yuanzu[t[i]-'a']--
-		if yuanzu[t[i]-'a'] < 0 {
-			return false
+	for i := len(s) - 1; i >= 0; i-- {
+		var curr int
+		switch s[i] {
+		case 'I':
+			curr = 1
+		case 'V':
+			curr = 5
+		case 'X':
+			curr = 10
+		case 'L':
+			curr = 50
+		case 'C':
+			curr = 100
+		case 'D':
+			curr = 500
+		case 'M':
+			curr = 1000
 		}
+		if curr < pre {
+			total -= curr
+		}else {
+			total += curr
+		}
+		pre = curr
 	}
-	return true
+	return total
 }

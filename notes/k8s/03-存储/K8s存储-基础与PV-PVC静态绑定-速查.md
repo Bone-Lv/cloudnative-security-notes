@@ -176,13 +176,13 @@ PVC 的常见状态:`Pending`(未绑定)、`Bound`(已绑定)、`Lost`(绑定的
 
 ### 6.1 前置状态自检(全满足再开始)
 
-- [ ] 节点三台 Ready;所有 Pod 都用 `nodeSelector: kubernetes.io/hostname: k8s-node01` 钉到 node01(hostPath 是本地的,不钉就不可控)。
-- [ ] `kubectl get ns storage-lab` → NotFound;若存在,先 `kubectl delete namespace storage-lab`,等它彻底消失。然后 `kubectl create namespace storage-lab`。
-- [ ] `kubectl get pv` → 记下输出(期望 `No resources found`;若已有别的 PV 也不删,今天用唯一名字 `pv-storage-lab-hostpath` + 唯一 class `storage-lab-manual`,不会碰它们)。
-- [ ] `kubectl get pvc -A` → 记下输出;若以前残留 `pvc-storage-lab-hostpath` 或 `/tmp/k8s-storage-lab` 的东西,先按 §6.6 清理干净再来(重做时要做)。
-- [ ] `kubectl get storageclass` → 记下输出;**没有 StorageClass 也完全不影响今天的静态绑定**。
-- [ ] `git status --short` 干净(12/31 的产出已提交)。
-- [ ] 清理/保留:今天只在 node01 的 `/tmp/k8s-storage-lab/` 下写文件;**不动节点标签/污点,不改 kubelet,不装 CSI/provisioner**。
+- [x] 节点三台 Ready;所有 Pod 都用 `nodeSelector: kubernetes.io/hostname: k8s-node01` 钉到 node01(hostPath 是本地的,不钉就不可控)。
+- [x] `kubectl get ns storage-lab` → NotFound;若存在,先 `kubectl delete namespace storage-lab`,等它彻底消失。然后 `kubectl create namespace storage-lab`。
+- [x] `kubectl get pv` → 记下输出(期望 `No resources found`;若已有别的 PV 也不删,今天用唯一名字 `pv-storage-lab-hostpath` + 唯一 class `storage-lab-manual`,不会碰它们)。
+- [x] `kubectl get pvc -A` → 记下输出;若以前残留 `pvc-storage-lab-hostpath` 或 `/tmp/k8s-storage-lab` 的东西,先按 §6.6 清理干净再来(重做时要做)。
+- [x] `kubectl get storageclass` → 记下输出;**没有 StorageClass 也完全不影响今天的静态绑定**。
+- [x] `git status --short` 干净(12/31 的产出已提交)。
+- [x] 清理/保留:今天只在 node01 的 `/tmp/k8s-storage-lab/` 下写文件;**不动节点标签/污点,不改 kubelet,不装 CSI/provisioner**。
 
 ### 6.2 06-A:emptyDir —— 两个容器共享,但随 Pod 删除而消失
 

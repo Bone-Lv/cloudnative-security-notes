@@ -55,12 +55,12 @@
 
 ## 我的回答
 
-1. emptyDir存在内存中,hostpath存在本节点中,PV/PVC数据存在后端中; 删pod后emptyDir就不在了,其他的还在; emptyDir和hostPath都有可能会数据不一致, PV无影响;因为hostPath就是存储在一个节点当中的
-2. 当一个pod创建时就一起创建了, pod被删除时就会被删除; 重启不会丢; meidum是存储的容器; sizeLimit是emptyDir的容量大小; 临时缓存、检查点/恢复用的临时目录、同一 Pod 内多容器(如 sidecar)共享文件
+1. emptyDir默认存在节点内存中,hostpath存在本节点中,PV/PVC数据存在后端中; 删pod后emptyDir就不在了,其他的还在; emptyDir和hostPath都有可能会数据不一致, PV无影响;因为hostPath就是存储在一个节点当中的
+2. 当一个pod创建时就一起创建了, pod被删除时就会被删除; 重启不会丢; meidum是存储介质的选择; sizeLimit是emptyDir的总量上限; 临时缓存、检查点/恢复用的临时目录、同一 Pod 内多容器(如 sidecar)共享文件
 3. PV集群级,PVC命名空间级; 应用的PVC; 访问模式,storageClassName相同,**容量** ≥ PVC 的 `resources.requests.storage`;字符串匹配
-4. 在一个节点上可读写,多个节点上可读,多节点上可读写,单pod上可读写; 不对,一个节点用 ; 因为hostPath不一定绑定到对应的pod上面,所以要自己手动绑定
-5. Retain是保留,PV并未被删除,数据也还在,还能被重建使用; Delete是直接将PV/PVC一起删除,数据直接删除了; 删除PV对象,根据情况手动清除数据, 手动删除关联的存储资产, 基于其存储资产的定义进行重建
-6. 负责动态绑定; 创建pv的插件; Immediate直接创建时绑定,但是WaitForFirstConsummer是等被使用时才绑定,可以让pv绑定在对应的节点; storageclass.kubernetes.io/is-default-class; 会一直pending; 因为他是静态创建绑定的,在静态绑定中只做字符串匹配
+4. RWO 是**节点级**:同一节点上多个 Pod 可能同时读写;ROX 多节点只读;RWX 多节点读写;RWOP 单 Pod 读写。hostPath PV 不会自动带节点亲和,调度器不知道数据在 node01,必须用 nodeSelector 把 Pod 钉在 node01
+5. 回收策略是删 PVC 后对 PV 的处理:Retain 保留 PV 对象和数据,PV 变 Released 需手工清理/重建;Delete 删除后端存储资产(PV 对象随之清理),数据删除依赖后端支持。删 PVC 前先删 Pod 是因为 **`kubernetes.io/pvc-protection` finalizer** 会保护仍被 Pod 使用的 PVC
+6. SC 负责**动态供给**的参数/策略;provisioner 是实际创建存储资产并配合创建 PV 的插件/controller。Immediate=创建 PVC 就绑定/供给;WFFC=等 Pod 调度再绑定/供给,便于拓扑匹配。默认注解 `storageclass.kubernetes.io/is-default-class: "true"`。没有可用 provisioner 且没有可匹配静态 PV 时,PVC 会 Pending
 
 
 
@@ -136,5 +136,5 @@ spec:
 
 ------
 
-需要我展开讲讲 `WaitForFirstConsumer` 在多云环境下的实际应用场景吗？比如跨可用区部署时怎么避免「盘和 Pod 不在同一个区」的问题。
+
 
