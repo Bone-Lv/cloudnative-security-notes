@@ -1,6 +1,6 @@
 # K8s 调度实验 04 速查:Pod 间亲和与反亲和
 
-> 用在哪:2026-12-28(周一,阶段 1 前置 Day2)。先读这份,再做 [今日.md](../今日.md) 的实验 04。
+> 用在哪:2026-12-28(周一,阶段 1 前置 Day2)。先读这份,再做 [今日.md](file:///D:/DSH/workspace/plan/今日.md) 的实验 04。
 > 前置:昨天你已经用过 nodeAffinity(按**节点 label** 挑节点)和 taint/toleration(节点拒绝 Pod)。今天的依据换成了**已有 Pod 的 label**。
 
 ## 0. 三组"亲和"别混
@@ -99,7 +99,14 @@ spec:
 - **自匹配坑**:如果一个 Pod 的 `labelSelector` 恰好只匹配自己的 label(如 `app: cache`),那它自己还没被调度,不算"已有 Pod",第一个就会 Pending(除非已有别的同 label Pod)。所以今天用 **leader**(被匹配)和 **follower**(去匹配别人)两个不同的名字/label;反亲和则故意让三个 `cache` 用同一个 `app: cache`,互相排斥。
 - 如果 required 的匹配 Pod 后来被删了,已经调度的 follower 不会因此被驱逐;但新的 follower 就找不到锚点了。
 
-### 3.4 怎么判断"调度失败"
+### 3.4 反亲和是双向检查的(2026-12-28 修正,重要)
+
+- 调度一个新 Pod 时,scheduler 不只看**新 Pod 自己**的 `podAntiAffinity`(required 会过滤),也会看**已经在节点上运行的 Pod** 的 **required** `podAntiAffinity` 有没有命中这个新 Pod。
+- 所以**已有的 required 反亲和也会拦新 Pod**。例:两个运行中的 `cache-1`/`cache-2` 带 `app: cache` 和 required podAntiAffinity(selector `app: cache`),你再建一个带 `app: cache` 的新 Pod——即使新 Pod 自己只写 `preferred`,它也会因为命中**已有 Pod 的 required** 而被排除 → Pending。Events 仍可能是 `didn't match pod anti-affinity rules`,但拦它的不是它自己的 preferred。
+- 想单独验证 "preferred 不挡调度":新 Pod 的 label **不要命中**已有 Pod 的 required selector(例如 `app: cache-soft`),同时让它自己的 preferred selector 去匹配已有 `app: cache` 的 Pod。这样两台节点都有它"不想去"的对象 → preferred 把它扣分,但没有 required 拦它 → 仍被调度。
+- 另:反亲和的 `preferred` 在打分时给"有匹配 Pod 的拓扑域"减分(权重 1–100),没有 required 那种过滤作用。
+
+### 3.5 怎么判断"调度失败"
 
 `kubectl get pod -n sched-lab -o wide`:
 
@@ -119,9 +126,9 @@ spec:
 | 04-A | `leader`(label `app=leader`,nodeSelector 钉在 `k8s-node01`);`follower-affinity` 带 required podAffinity 匹配 `app=leader` | `follower-affinity` 的 NODE 也是 **`k8s-node01`**(即使 node02 空着)——被"吸"到 leader 所在节点 |
 | 04-A2 | `affinity-miss` 带 required podAffinity,但匹配 `app=no-such-app` | **Pending**;Events 含 `didn't match pod affinity rules` |
 | 04-B | `cache-1`、`cache-2`、`cache-3`,都带 label `app=cache` 且 required podAntiAffinity 匹配 `app=cache` | 前两个分别落在 **两个不同的 worker**(谁先落哪台都行);第三个 **Pending**,Events 含 `didn't match pod anti-affinity rules` |
-| 04-C | `cache-soft`,label `app=cache`,但用 **preferred** podAntiAffinity(weight 100)匹配 `app=cache` | 仍被调度到某个 worker(不是 Pending)——两台都有 cache 了也挡不住它,证明软反亲和只是"尽量避开" |
+| 04-C | ⚠️ 原设计有错:`cache-soft` 带 `app=cache` 会先被已有 `cache-1`/`cache-2` 的 **required** 反亲和拦住 → Pending。**正确做法:把新 Pod 的 label 改成 `app: cache-soft`(不再命中 required selector),自己的 preferred selector 仍匹配 `app: cache`** | 仍被调度到某个 worker(不是 Pending)——两台都有 cache 了也挡不住它,证明软反亲和只是"尽量避开"。第一次的 Pending 是已有 required 反亲和造成,不是 preferred |
 
-> 04-B 的 cache-1/2/3 用同一份 YAML,只改 `metadata.name`。04-C 在 04-B 的 YAML 基础上改 name、把 `podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution:` 换成 `podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution:` 再加 `- weight: 100` + `podAffinityTerm:`(见今日.md 的完整 YAML)。
+> 04-B 的 cache-1/2/3 用同一份 YAML,只改 `metadata.name`。04-C 不能沿用 `app: cache` 这个 label:要在 04-B 的 YAML 基础上改 name、**label 改成 `app: cache-soft`**、把 `podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution:` 换成 `podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution:` 再加 `- weight: 100` + `podAffinityTerm:`(见今日.md 的完整 YAML)。
 
 **清理**:今天没有改节点 label / taint,只需删 namespace:
 

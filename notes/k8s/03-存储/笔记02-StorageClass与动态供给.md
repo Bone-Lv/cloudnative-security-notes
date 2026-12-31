@@ -1,4 +1,4 @@
-# [ai文档](K8s存储-StorageClass与动态供给-速查.md)
+# [ai文档](K8s存储02-StorageClass与动态供给-速查.md)
 
 # 官方文档
 

@@ -21,7 +21,7 @@ kubectl get pods -n storage-lab              # 期望 No resources found
 ```
 
 - 今天**不改节点**的 label / taint / cordon,不装 CSI/provisioner,不创建 StorageClass;只在 `storage-lab` 和 node01 的 `/tmp/k8s-storage-lab/` 里做实验。
-- 如果 `kubectl get pv` 里已经有 `pv-storage-lab-hostpath`(上次做一半的残留),或者 `storage-lab` 里还有旧 Pod/PVC,先按 [速查 §6.5](速查/K8s存储-基础与PV-PVC静态绑定-速查.md) 的清理顺序清干净;拿不准就把 `kubectl get pv,pvc -A` 发我,不要删别人的。
+- 如果 `kubectl get pv` 里已经有 `pv-storage-lab-hostpath`(上次做一半的残留),或者 `storage-lab` 里还有旧 Pod/PVC,先按 [速查 §6.5](K8s存储01-基础与PV-PVC静态绑定-速查.md) 的清理顺序清干净;拿不准就把 `kubectl get pv,pvc -A` 发我,不要删别人的。
 - **今天不需要 provisioner**:PV 是手工建好的,后端是 node01 的 hostPath;`storage-lab-manual` 只是 PV/PVC 的匹配字符串,不是 StorageClass 对象。
 
 # A:emptyDir(同一 Pod 两容器共享;删 Pod 后消失)
