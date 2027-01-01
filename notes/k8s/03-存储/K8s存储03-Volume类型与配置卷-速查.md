@@ -45,6 +45,7 @@
 
 - 挂载的 ConfigMap 是**只读**的;Pod 和 ConfigMap 必须在同一 namespace。
 - **更新传播**:已经在卷里使用的 ConfigMap 被更新后,kubelet 会周期性同步 + 缓存,文件内容**最终更新**,不是瞬时(可能几十秒到一两分钟;官方说最大延迟 ≈ kubelet 同步周期 + 缓存传播延迟)。
+- **为什么 `ls -l` 看到 `lrwxrwxrwx`**:kubelet 用 atomic writer 组织 ConfigMap/Secret 卷目录:`/etc/app-config/greeting.txt` 是指向 `..data/greeting.txt` 的**符号链接**,`..data` 又指向 `..<timestamp>/` 目录;真正带 `defaultMode` 权限的文件在那个时间戳目录里。Linux 上符号链接的权限永远显示 `lrwxrwxrwx`(且不生效),**看真实权限用 `ls -lL` 或 `ls -l /etc/app-config/..data/`**;更新时 kubelet 原子切换 `..data` 链接。
 - **不更新**的两种情况:① 作为环境变量(`envFrom` / `valueFrom.configMapKeyRef`)注入的,容器启动时就固定了;② `subPath` 挂载的副本不更新。
 - 典型用途:挂 nginx.conf、app.properties、feature flags、初始化配置。
 - 例子:
@@ -179,6 +180,7 @@ volumeMounts:
 | "挂进去的 ConfigMap 可以改" | 挂载卷只读;要改改 API 对象,不是改文件 |
 | "subPath 和整卷一样会自动更新" | subPath 不接收更新;需要更新就别用 subPath |
 | "downwardAPI 能暴露所有字段" | 只支持部分字段;env 与 volume 支持范围不同 |
+| "卷目录里 ls -l 全是 lrwxrwxrwx,defaultMode 没生效" | 那是符号链接,权限显示恒为 777;真实权限看 `ls -lL` 或 `..data/` 里的目标文件,0640/0400 仍生效 |
 
 ## 7. 实验 03(Day8 1/3,约 90min):ConfigMap / Secret / subPath / downwardAPI / projected
 
@@ -283,7 +285,8 @@ kubectl -n storage-lab get pod config-demo -o wide -w     # 等 Running(Ctrl+C �
 **B. 读文件、看权限(验证"key→文件/解码/defaultMode")**
 
 ```bash
-kubectl -n storage-lab exec config-demo -- ls -l /etc/app-config /etc/db-secret /etc/podinfo
+kubectl -n storage-lab exec config-demo -- ls -lL /etc/app-config /etc/db-secret /etc/podinfo
+# 也可以看真实文件: ls -l /etc/app-config/..data/
 kubectl -n storage-lab exec config-demo -- cat /etc/app-config/greeting.txt; echo
 kubectl -n storage-lab exec config-demo -- cat /etc/app-config/app.properties; echo
 kubectl -n storage-lab exec config-demo -- cat /etc/db-secret/username; echo
@@ -294,7 +297,7 @@ kubectl -n storage-lab exec config-demo -- cat /etc/podinfo/team; echo
 kubectl -n storage-lab exec config-demo -- cat /etc/podinfo/owner; echo
 ```
 
-**应看到**:`/etc/app-config` 下有两个文件(greeting.txt/app.properties),权限 `-rw-r-----`(0640);`/etc/db-secret` 下两个文件,权限 `-r--------`(0400);输出 `hello-v1`、`mode=dev`、`app`、`s3cr3t-demo`、`hello-v1`、`config-demo`、`blue`、`lab`。**Secret 文件里是解码后的明文(仅用于本地学习实验)。**
+**应看到**:用 `ls -lL`(解引用软链)看到 `/etc/app-config` 下有两个文件(greeting.txt/app.properties),权限 `-rw-r-----`(0640);`/etc/db-secret` 下两个文件,权限 `-r--------`(0400);`/etc/podinfo` 下三个文件,权限 `-rw-r--r--`(0644);输出 `hello-v1`、`mode=dev`、`app`、`s3cr3t-demo`、`hello-v1`、`config-demo`、`blue`、`lab`。**直接 `ls -l` 会看到 `lrwxrwxrwx ... -> ..data/...`(符号链接),不是真实权限;真实文件在 `..data/` 指向的时间戳目录里。Secret 文件里是解码后的明文(仅用于本地学习实验)。**
 
 **C. 改 ConfigMap:整卷最终更新,subPath 不更新**
 
